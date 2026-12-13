@@ -91,22 +91,12 @@ Most of the gain over a timer comes from measuring DO at all. The forecast adds 
 
 ### 3. Follow every command until the water responds
 
-```mermaid
-stateDiagram-v2
-  direction LR
-  [*] --> Recommended
-  Recommended --> Approved
-  Approved --> Sent
-  Sent --> Acked: device replied
-  Acked --> Relay_confirmed: current flows
-  Relay_confirmed --> Verified: DO rose
-  Relay_confirmed --> Failed: DO did not rise
-  Verified --> Audited
-  Audited --> [*]
-  Failed --> [*]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagram-lifecycle-dark.png">
+  <img src="assets/diagram-lifecycle-light.png" alt="A command is approved, sent, acknowledged and the relay closes. Only then is the water checked, and the result is verified, inconclusive or failed." width="100%">
+</picture>
 
-Every step has a deadline and is written to an audit record. Commands can also be rejected, expire, time out, be replaced or be cancelled, which the diagram leaves out.
+Every step has a deadline and is written to an audit record. Commands can also be rejected, expire, time out, be replaced or be cancelled. The diagram leaves those out.
 
 ### 4. Label where every number came from
 
@@ -152,24 +142,10 @@ The protected surface is about the same as K1, a common commercial carrier. The 
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  subgraph FIELD["At the tank"]
-    TANK["Tank<br/>simulated today"] --> NODE["WAYU Node<br/>ESP32"]
-    NODE --> BLOW["Blower"] --> TANK
-  end
-  subgraph CORE["WAYU Core, on site"]
-    ING["Ingest"] --> DB[("PostgreSQL")]
-    DB --> CHECK["Probe check"] --> EST["Mass balance<br/>and forecast"] --> CTRL["Controller"]
-    CTRL --> VER{"Did DO<br/>respond?"}
-    DB --> VER
-    VER --> DB
-    DB --> API["FastAPI"]
-  end
-  NODE -- "MQTT readings" --> ING
-  CTRL -- "MQTT command" --> NODE
-  API --> WEB["Web console"]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagram-architecture-dark.png">
+  <img src="assets/diagram-architecture-light.png" alt="At the tank, the WAYU Node sends readings to WAYU Core and receives blower commands. WAYU Core stores readings, checks the probe, forecasts oxygen, controls the blower and verifies that the water responded. A web console reads from the database." width="100%">
+</picture>
 
 Everything is designed to run on a small computer at the plant, without the internet.
 
